@@ -1,12 +1,15 @@
 import uuid
 
 import allure
+import requests
+from faker import Faker
 
 from checks.courier_checks import (
     check_create_courier_without_login,
     check_create_double_courier,
-    check_delete_unreal_courier
+    check_delete_unreal_courier, check_delete_courier
 )
+from constants import LOGIN_COURIER_URL
 from models.courier_models import CreateCourierRequest
 from steps.courier_api import (
     send_post_request_create_courier,
@@ -21,14 +24,23 @@ from steps.courier_api import (
 class TestCreateCourier:
 
     @allure.title("Создание курьера - успешное с проверкой ok:true")
-    def test_create_courier_success(self, unique_courier):
-        assert unique_courier.login is not None
-        assert unique_courier.password is not None
-        assert unique_courier.firstName is not None
+    def test_create_courier_success(self):
+        unique_id = str(uuid.uuid4())[:8]
+
+        courier_data = CreateCourierRequest(
+            login=f"courier_{unique_id}",
+            password=f"pass_{unique_id}",
+            firstName=f"Test Courier {unique_id}"
+        )
+        response = send_post_request_create_courier(courier_data)
+
+        assert response.status_code == 201, "Ожидался статус 201 при успешном создании"
+        assert response.json().get("ok") is True, "В ответе должно быть ok: true"
+
+
 
     @allure.title("Создание курьера - без логина")
     def test_create_courier_without_login(self):
-        from faker import Faker
         fake = Faker()
         data = CreateCourierRequest(
             password=fake.password(),
@@ -39,7 +51,6 @@ class TestCreateCourier:
 
     @allure.title("Создание курьера - без пароля")
     def test_create_courier_without_password(self):
-        from faker import Faker
         fake = Faker()
         unique_id = str(uuid.uuid4())[:8]
         data = CreateCourierRequest(
@@ -59,6 +70,15 @@ class TestCreateCourier:
         response_delete = delete_courier(999999)
         check_delete_unreal_courier(response_delete)
 
-    @allure.title("Создание и удаление курьера")
+    @allure.title("Удаление курьера")
     def test_delete_courier(self, unique_courier):
-        assert unique_courier.login is not None
+        login_response = requests.post(
+            LOGIN_COURIER_URL,
+            json={
+                "login": unique_courier.login,
+                "password": unique_courier.password
+            }
+        )
+        courier_id = login_response.json()["id"]
+        delete_response = delete_courier(courier_id)
+        check_delete_courier(delete_response)

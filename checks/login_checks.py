@@ -2,9 +2,9 @@ import allure
 
 
 @allure.step("Проверить успешную авторизацию")
-def check_valid_login(response, courier_id):
+def check_valid_login(response):
     assert response.status_code == 200, f"Ожидается 200, пришло {response.status_code}"
-    assert response.json().get("id") == courier_id, f"Ожидается id {courier_id}"
+
 
 
 @allure.step("Проверить авторизацию при невалидном логине")

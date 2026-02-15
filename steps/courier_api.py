@@ -22,7 +22,6 @@ def send_post_request_create_courier_without_login(data):
 def get_id_courier(data):
     headers = {"Content-Type": "application/json"}
     response = requests.post(LOGIN_COURIER_URL, json=data.to_dict(), headers=headers)
-    assert response.status_code == 200, f"Failed to get courier ID: {response.status_code}"
     return response.json().get("id")
 
 

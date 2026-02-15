@@ -15,15 +15,15 @@ from steps.login_api import send_post_request_login
 class TestLoginCourier:
 
     @allure.title("Авторизация с валидными значениями")
-    def test_valid_login(self, courier_for_login):
-        courier_data, courier_id = courier_for_login
+    def test_valid_login(self, unique_courier):
+        courier_data = unique_courier
 
         login_data = LoginCourierRequest(
             login=courier_data.login,
             password=courier_data.password
         )
         response = send_post_request_login(login_data)
-        check_valid_login(response, courier_id)
+        check_valid_login(response)
 
     @allure.title("Авторизация- невалидный логин")
     def test_invalid_login(self):
@@ -35,22 +35,18 @@ class TestLoginCourier:
         check_invalid_login(response, "Учетная запись не найдена")
 
     @allure.title("Авторизация - невалидный пароль")
-    def test_invalid_pass(self, courier_for_login):
-        courier_data, _ = courier_for_login
-
+    def test_invalid_pass(self):
         data = LoginCourierRequest(
-            login=courier_data.login,
+            login="andrey1",
             password="wrong_password_123"
         )
         response = send_post_request_login(data)
         check_invalid_login(response, "Учетная запись не найдена")
 
     @allure.title("Авторизация - без пароля")
-    def test_without_password(self, courier_for_login):
-        courier_data, _ = courier_for_login
-
+    def test_without_password(self):
         data = LoginCourierRequest(
-            login=courier_data.login,
+            login="andrey1",
             password=""
         )
         response = send_post_request_login(data)
