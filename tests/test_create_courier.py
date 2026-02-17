@@ -9,6 +9,7 @@ from checks.courier_checks import (
     check_create_double_courier,
     check_delete_unreal_courier, check_delete_courier
 )
+from conftest import try_delete_if_exists
 from constants import LOGIN_COURIER_URL
 from models.courier_models import CreateCourierRequest
 from steps.courier_api import (
@@ -36,6 +37,7 @@ class TestCreateCourier:
 
         assert response.status_code == 201, "Ожидался статус 201 при успешном создании"
         assert response.json().get("ok") is True, "В ответе должно быть ok: true"
+        try_delete_if_exists(courier_data.login, courier_data.password)
 
 
 
@@ -48,6 +50,7 @@ class TestCreateCourier:
         )
         response = send_post_request_create_courier_without_login(data)
         check_create_courier_without_login(response)
+        try_delete_if_exists(data.login, data.password)
 
     @allure.title("Создание курьера - без пароля")
     def test_create_courier_without_password(self):
